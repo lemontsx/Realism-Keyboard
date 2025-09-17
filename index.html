@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D Interactive Keyboard</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-family: 'Arial', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .keyboard {
+            background: rgba(0, 0, 0, 0.1);
+            padding: 20px;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+        }
+
+        .row {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 10px;
+            gap: 5px;
+        }
+
+        .cover {
+            background-color: rgb(0, 0, 0);
+            height: 64px;
+            width: 75px;
+            border-radius: 10px;
+            transform: rotateX(13deg);
+            position: absolute;
+            z-index: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding-bottom: 11px;
+            box-shadow: 0px 1px 1px 1px white;
+        }
+
+        .button {
+            cursor: pointer;
+            border: none;
+            border-bottom: 2px solid white;
+            background-color: rgb(221, 221, 221);
+            box-shadow: 0px 4px 0px 0.2px rgb(116, 116, 116);
+            height: 60px;
+            width: 70px;
+            border-radius: 8px;
+            transform: rotateX(13deg);
+            z-index: 2;
+            position: absolute;
+            transition: 80ms;
+            color: rgb(0, 0, 0, 0.7);
+            font-size: 22px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .d3warpper {
+            position: relative;
+            transform-style: preserve-3d;
+            perspective: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            scale: 1;
+            margin: 2px;
+        }
+
+        .button:active {
+            box-shadow: 0px 4px 0px 0.2px rgb(116, 116, 116, 0);
+            transform: translateY(4.5px) rotateX(13deg);
+            transition: 80ms;
+        }
+
+        /* Different key sizes */
+        .key-tab .cover { width: 95px; }
+        .key-tab .button { width: 90px; }
+
+        .key-caps .cover { width: 105px; }
+        .key-caps .button { width: 100px; }
+
+        .key-shift .cover { width: 125px; }
+        .key-shift .button { width: 120px; }
+
+        .key-ctrl .cover { width: 85px; }
+        .key-ctrl .button { width: 80px; }
+
+        .key-alt .cover { width: 85px; }
+        .key-alt .button { width: 80px; }
+
+        .key-space .cover { width: 300px; }
+        .key-space .button { width: 295px; }
+
+        .key-enter .cover { width: 115px; }
+        .key-enter .button { width: 110px; }
+
+        .key-backspace .cover { width: 115px; }
+        .key-backspace .button { width: 110px; }
+
+        .key-small {
+            font-size: 16px;
+        }
+
+        .pressed {
+            box-shadow: 0px 4px 0px 0.2px rgb(116, 116, 116, 0) !important;
+            transform: translateY(4.5px) rotateX(13deg) !important;
+        }
+
+        .output {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            font-family: monospace;
+            font-size: 16px;
+            max-width: 300px;
+            word-wrap: break-word;
+        }
+    </style>
+</head>
+<body>
+    <div class="output">
+        <div>Typed: <span id="typed-text"></span></div>
+        <div>Last key: <span id="last-key"></span></div>
+    </div>
+
+    <div class="keyboard">
+        <!-- Number Row -->
+        <div class="row">
+            <div class="d3warpper" data-key="`"><div class="cover"></div><button class="button key-small">~<br>`</button></div>
+            <div class="d3warpper" data-key="1"><div class="cover"></div><button class="button">1</button></div>
+            <div class="d3warpper" data-key="2"><div class="cover"></div><button class="button">2</button></div>
+            <div class="d3warpper" data-key="3"><div class="cover"></div><button class="button">3</button></div>
+            <div class="d3warpper" data-key="4"><div class="cover"></div><button class="button">4</button></div>
+            <div class="d3warpper" data-key="5"><div class="cover"></div><button class="button">5</button></div>
+            <div class="d3warpper" data-key="6"><div class="cover"></div><button class="button">6</button></div>
+            <div class="d3warpper" data-key="7"><div class="cover"></div><button class="button">7</button></div>
+            <div class="d3warpper" data-key="8"><div class="cover"></div><button class="button">8</button></div>
+            <div class="d3warpper" data-key="9"><div class="cover"></div><button class="button">9</button></div>
+            <div class="d3warpper" data-key="0"><div class="cover"></div><button class="button">0</button></div>
+            <div class="d3warpper" data-key="-"><div class="cover"></div><button class="button key-small">_<br>-</button></div>
+            <div class="d3warpper" data-key="="><div class="cover"></div><button class="button key-small">+<br>=</button></div>
+            <div class="d3warpper key-backspace" data-key="Backspace"><div class="cover"></div><button class="button key-small">⌫</button></div>
+        </div>
+
+        <!-- Top Letter Row -->
+        <div class="row">
+            <div class="d3warpper key-tab" data-key="Tab"><div class="cover"></div><button class="button key-small">Tab</button></div>
+            <div class="d3warpper" data-key="q"><div class="cover"></div><button class="button">Q</button></div>
+            <div class="d3warpper" data-key="w"><div class="cover"></div><button class="button">W</button></div>
+            <div class="d3warpper" data-key="e"><div class="cover"></div><button class="button">E</button></div>
+            <div class="d3warpper" data-key="r"><div class="cover"></div><button class="button">R</button></div>
+            <div class="d3warpper" data-key="t"><div class="cover"></div><button class="button">T</button></div>
+            <div class="d3warpper" data-key="y"><div class="cover"></div><button class="button">Y</button></div>
+            <div class="d3warpper" data-key="u"><div class="cover"></div><button class="button">U</button></div>
+            <div class="d3warpper" data-key="i"><div class="cover"></div><button class="button">I</button></div>
+            <div class="d3warpper" data-key="o"><div class="cover"></div><button class="button">O</button></div>
+            <div class="d3warpper" data-key="p"><div class="cover"></div><button class="button">P</button></div>
+            <div class="d3warpper" data-key="["><div class="cover"></div><button class="button key-small">{<br>[</button></div>
+            <div class="d3warpper" data-key="]"><div class="cover"></div><button class="button key-small">}<br>]</button></div>
+            <div class="d3warpper" data-key="\"><div class="cover"></div><button class="button key-small">|<br>\</button></div>
+        </div>
+
+        <!-- Middle Letter Row -->
+        <div class="row">
+            <div class="d3warpper key-caps" data-key="CapsLock"><div class="cover"></div><button class="button key-small">Caps</button></div>
+            <div class="d3warpper" data-key="a"><div class="cover"></div><button class="button">A</button></div>
+            <div class="d3warpper" data-key="s"><div class="cover"></div><button class="button">S</button></div>
+            <div class="d3warpper" data-key="d"><div class="cover"></div><button class="button">D</button></div>
+            <div class="d3warpper" data-key="f"><div class="cover"></div><button class="button">F</button></div>
+            <div class="d3warpper" data-key="g"><div class="cover"></div><button class="button">G</button></div>
+            <div class="d3warpper" data-key="h"><div class="cover"></div><button class="button">H</button></div>
+            <div class="d3warpper" data-key="j"><div class="cover"></div><button class="button">J</button></div>
+            <div class="d3warpper" data-key="k"><div class="cover"></div><button class="button">K</button></div>
+            <div class="d3warpper" data-key="l"><div class="cover"></div><button class="button">L</button></div>
+            <div class="d3warpper" data-key=";"><div class="cover"></div><button class="button key-small">:<br>;</button></div>
+            <div class="d3warpper" data-key="'"><div class="cover"></div><button class="button key-small">"<br>'</button></div>
+            <div class="d3warpper key-enter" data-key="Enter"><div class="cover"></div><button class="button key-small">Enter</button></div>
+        </div>
+
+        <!-- Bottom Letter Row -->
+        <div class="row">
+            <div class="d3warpper key-shift" data-key="ShiftLeft"><div class="cover"></div><button class="button key-small">Shift</button></div>
+            <div class="d3warpper" data-key="z"><div class="cover"></div><button class="button">Z</button></div>
+            <div class="d3warpper" data-key="x"><div class="cover"></div><button class="button">X</button></div>
+            <div class="d3warpper" data-key="c"><div class="cover"></div><button class="button">C</button></div>
+            <div class="d3warpper" data-key="v"><div class="cover"></div><button class="button">V</button></div>
+            <div class="d3warpper" data-key="b"><div class="cover"></div><button class="button">B</button></div>
+            <div class="d3warpper" data-key="n"><div class="cover"></div><button class="button">N</button></div>
+            <div class="d3warpper" data-key="m"><div class="cover"></div><button class="button">M</button></div>
+            <div class="d3warpper" data-key=","><div class="cover"></div><button class="button key-small"><br>,</button></div>
+            <div class="d3warpper" data-key="."><div class="cover"></div><button class="button key-small">><br>.</button></div>
+            <div class="d3warpper" data-key="/"><div class="cover"></div><button class="button key-small">?<br>/</button></div>
+            <div class="d3warpper key-shift" data-key="ShiftRight"><div class="cover"></div><button class="button key-small">Shift</button></div>
+        </div>
+
+        <!-- Bottom Row -->
+        <div class="row">
+            <div class="d3warpper key-ctrl" data-key="ControlLeft"><div class="cover"></div><button class="button key-small">Ctrl</button></div>
+            <div class="d3warpper key-alt" data-key="AltLeft"><div class="cover"></div><button class="button key-small">Alt</button></div>
+            <div class="d3warpper key-space" data-key=" "><div class="cover"></div><button class="button key-small">Space</button></div>
+            <div class="d3warpper key-alt" data-key="AltRight"><div class="cover"></div><button class="button key-small">Alt</button></div>
+            <div class="d3warpper key-ctrl" data-key="ControlRight"><div class="cover"></div><button class="button key-small">Ctrl</button></div>
+        </div>
+    </div>
+
+    <script>
+        let typedText = '';
+        const typedDisplay = document.getElementById('typed-text');
+        const lastKeyDisplay = document.getElementById('last-key');
+
+        // Add click event listeners to all keys
+        document.querySelectorAll('.d3warpper').forEach(keyWrapper => {
+            const button = keyWrapper.querySelector('.button');
+            const keyValue = keyWrapper.getAttribute('data-key');
+
+            button.addEventListener('mousedown', () => {
+                // Visual feedback
+                button.classList.add('pressed');
+                
+                // Handle the key press
+                handleKeyPress(keyValue);
+            });
+
+            button.addEventListener('mouseup', () => {
+                button.classList.remove('pressed');
+            });
+
+            button.addEventListener('mouseleave', () => {
+                button.classList.remove('pressed');
+            });
+        });
+
+        // Listen for actual keyboard presses to sync visual state
+        document.addEventListener('keydown', (e) => {
+            const key = e.key;
+            const keyWrapper = findKeyWrapper(key, e.code);
+            
+            if (keyWrapper) {
+                const button = keyWrapper.querySelector('.button');
+                button.classList.add('pressed');
+            }
+            
+            handleKeyPress(key === ' ' ? ' ' : key);
+        });
+
+        document.addEventListener('keyup', (e) => {
+            const key = e.key;
+            const keyWrapper = findKeyWrapper(key, e.code);
+            
+            if (keyWrapper) {
+                const button = keyWrapper.querySelector('.button');
+                button.classList.remove('pressed');
+            }
+        });
+
+        function findKeyWrapper(key, code) {
+            // Handle special cases for shift keys
+            if (code === 'ShiftLeft') return document.querySelector('[data-key="ShiftLeft"]');
+            if (code === 'ShiftRight') return document.querySelector('[data-key="ShiftRight"]');
+            if (code === 'ControlLeft') return document.querySelector('[data-key="ControlLeft"]');
+            if (code === 'ControlRight') return document.querySelector('[data-key="ControlRight"]');
+            if (code === 'AltLeft') return document.querySelector('[data-key="AltLeft"]');
+            if (code === 'AltRight') return document.querySelector('[data-key="AltRight"]');
+            
+            return document.querySelector(`[data-key="${key}"]`) || 
+                   document.querySelector(`[data-key="${key.toLowerCase()}"]`);
+        }
+
+        function handleKeyPress(key) {
+            lastKeyDisplay.textContent = key;
+
+            // Handle special keys
+            if (key === 'Backspace') {
+                typedText = typedText.slice(0, -1);
+            } else if (key === 'Enter') {
+                typedText += '\n';
+            } else if (key === 'Tab') {
+                typedText += '\t';
+            } else if (key.length === 1) {
+                // Regular character
+                typedText += key;
+            }
+
+            // Update display (limit to last 100 characters for performance)
+            if (typedText.length > 100) {
+                typedText = '...' + typedText.slice(-97);
+            }
+            
+            typedDisplay.textContent = typedText;
+
+            // Create and dispatch keyboard event for any listening applications
+            const event = new KeyboardEvent('keydown', {
+                key: key,
+                code: key,
+                bubbles: true
+            });
+            document.dispatchEvent(event);
+        }
+
+        // Prevent default behavior for some keys to avoid conflicts
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Tab' || e.key === 'F5') {
+                e.preventDefault();
+            }
+        });
+    </script>
+</body>
+</html>
